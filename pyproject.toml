@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graphql-dead-letter-queue"
+version = "0.1.0"
+description = "GraphQL dead letter queue implementation with retry, timeout, and error tracking for agent workflows"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
