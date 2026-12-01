@@ -11,6 +11,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 CHECKS=0
 FAILED=0
 PY="${PYTHON:-python3}"
+[ -x "$(command -v "$PY" 2>/dev/null)" ] || PY=python3
 export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
 
 gate() {

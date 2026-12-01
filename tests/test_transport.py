@@ -50,6 +50,27 @@ def test_stub_without_script_refuses_to_invent_a_response() -> None:
         StubTransport().post("https://api.test/graphql", b"{}", {}, 1.0)
 
 
+def read_request(conn: socket.socket) -> bytes:
+    """Read one HTTP request completely: headers first, then Content-Length bytes."""
+    data = b""
+    while b"\r\n\r\n" not in data:
+        chunk = conn.recv(65536)
+        if not chunk:
+            return data
+        data += chunk
+    head, _, body = data.partition(b"\r\n\r\n")
+    length = 0
+    for line in head.split(b"\r\n"):
+        if line.lower().startswith(b"content-length:"):
+            length = int(line.split(b":", 1)[1])
+    while len(body) < length:
+        chunk = conn.recv(65536)
+        if not chunk:
+            break
+        body += chunk
+    return head + b"\r\n\r\n" + body
+
+
 def test_real_http_round_trip_against_a_socket_server() -> None:
     body = json.dumps({"data": {"ok": True}}).encode()
     server = socket.socket()
@@ -60,7 +81,7 @@ def test_real_http_round_trip_against_a_socket_server() -> None:
 
     def serve() -> None:
         conn, _ = server.accept()
-        seen.append(conn.recv(65536))
+        seen.append(read_request(conn))
         conn.sendall(
             b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
             + str(len(body)).encode()
@@ -90,7 +111,7 @@ def test_real_http_4xx_is_returned_not_raised() -> None:
 
     def serve() -> None:
         conn, _ = server.accept()
-        conn.recv(65536)
+        read_request(conn)
         conn.sendall(
             b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
         )
