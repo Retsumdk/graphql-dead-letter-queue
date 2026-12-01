@@ -1,4 +1,1 @@
-requests>=2.31.0
-PyYAML>=6.0.1
-python-dotenv>=1.0.0
-click>=8.1.7
+# No runtime dependencies: this package uses only the Python standard library.

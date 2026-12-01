@@ -4,18 +4,87 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "graphql-dead-letter-queue"
-version = "0.1.0"
-description = "GraphQL dead letter queue implementation with retry, timeout, and error tracking for agent workflows"
+version = "1.0.0"
+description = "A durable dead letter queue for GraphQL operations: retries with backoff, parked failures, and a lease-safe SQLite store"
+readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
+keywords = [
+    "graphql",
+    "dead-letter-queue",
+    "retry",
+    "backoff",
+    "idempotency",
+    "resilience",
+    "observability",
+    "sqlite",
+    "agents",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6", "mypy>=1.11"]
+
+[project.scripts]
+gdlq = "gdlq.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Retsumdk/graphql-dead-letter-queue"
+Issues = "https://github.com/Retsumdk/graphql-dead-letter-queue/issues"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
 
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gdlq = ["py.typed"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["gdlq"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 84
+skip_covered = true
+show_missing = true
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "S", "C4", "SIM", "RUF", "PL", "PT"]
+ignore = ["PLR0913", "PLR0911", "PLR0912", "PLR0915", "S101", "PLC0415", "PLR2004", "S310", "S608", "S311", "SIM105", "UP042", "N818", "E501", "C416"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "PLR", "PT", "RUF012", "SIM"]
+"examples/*" = ["S101", "E402"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+files = ["src/gdlq"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false

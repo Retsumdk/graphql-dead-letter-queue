@@ -1,0 +1,34 @@
+graphql-dead-letter-queue — offline demonstration
+scripted transport, fake clock, in-memory SQLite; nothing leaves this process
+
+1. GetProfile — two 503s, then a good answer
+   outcome: ok=True attempts=3 filed=False
+
+2. PublishPost — a validation error is a bug, not a blip, so it is not retried
+   outcome: ok=False attempts=1
+   entry 1: dead  fingerprint=305e11ba7495e170
+   error: VALIDATION_ERROR: title must not be blank (at input.title)
+
+3. Idempotency — the same key twice is one entry, not two
+   entry ids returned for the key: [2]
+
+4. SyncOrders — a retryable failure that outlives its budget is filed as dead
+   entry 3: dead  attempts=2/2
+   error: SERVICE_UNAVAILABLE: upstream busy
+
+   draining now finds nothing due: a dead letter is not retried by accident
+   drain: {"claimed": 0, "dead": 0, "errors": 0, "rescheduled": 0, "resolved": 0}
+
+5. Revive — a dead letter is not a lost one
+   entry 1 is pending with 0 attempt(s)
+   drain: {"claimed": 1, "dead": 0, "errors": 0, "rescheduled": 0, "resolved": 1}
+
+6. The queue afterwards
+   3 entries: 0 pending, 0 retrying, 2 dead, 1 resolved
+   5 attempts recorded across 3 failure shape(s)
+   305e11ba7495e170  PublishPost      occurrences=1  dead=0
+   a7242ac4a32ca1fd  SyncOrders       occurrences=1  dead=1
+   e6f11a264ab6beb4  PublishComment   occurrences=1  dead=1
+
+checks: 9/9 held
+RESULT: PASS
